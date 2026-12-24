@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>太空救援 · 动态路径规划实验室</title>
+<style>
+:root{--bg:#07111f;--panel:#0d1b2c;--panel2:#10243a;--line:#203a55;--text:#eaf3ff;--muted:#8fa9c4;--cyan:#55d9f5;--blue:#6d9cff;--pink:#ff7eaa;--green:#5be0b0;--amber:#ffc66d;--red:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 65% -15%,#18365a 0,transparent 48%),var(--bg);color:var(--text);font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:25px clamp(16px,4vw,48px) 18px;border-bottom:1px solid #1d344c;display:flex;justify-content:space-between;gap:18px;align-items:center}
+.kicker{color:var(--cyan);font-size:11px;letter-spacing:2px;font-weight:800}.brand{font-size:clamp(22px,3vw,32px);font-weight:800;letter-spacing:.5px;margin:4px 0}.sub{color:var(--muted);max-width:720px}.pill{border:1px solid #28516c;color:#a8eaff;border-radius:99px;padding:7px 12px;font-size:12px;white-space:nowrap}
+main{max-width:1440px;margin:auto;padding:22px clamp(12px,3vw,36px) 50px}.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,.9fr);gap:16px}.panel{background:linear-gradient(160deg,rgba(16,36,58,.97),rgba(9,23,39,.97));border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 12px 35px #0003}.panel-head{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.panel-head h2{font-size:14px;margin:0;letter-spacing:.3px}.hint{font-size:11px;color:var(--muted)}.canvas-wrap{position:relative;background:radial-gradient(ellipse at center,#102a43,#081522 72%);min-height:420px}.canvas-wrap canvas{display:block;width:100%;height:440px}.legend{display:flex;gap:15px;flex-wrap:wrap;padding:11px 17px;color:var(--muted);font-size:11px;border-top:1px solid #1c344b}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:13px 16px;border-top:1px solid var(--line)}button,select,input{font:inherit}button{border:1px solid #31516e;background:#142d46;color:var(--text);border-radius:9px;padding:9px 13px;cursor:pointer;transition:.18s}button:hover{border-color:var(--cyan);transform:translateY(-1px)}button.primary{background:linear-gradient(120deg,#087da1,#356bcb);border:0;font-weight:700}button:disabled{opacity:.4;cursor:not-allowed;transform:none}.toolbar .spacer{flex:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:14px}.stat{background:#0a1929;border:1px solid #1c344b;border-radius:11px;padding:12px}.stat small{color:var(--muted);display:block;font-size:11px}.stat strong{font-size:22px;display:block;margin-top:3px}
+.side{display:flex;flex-direction:column;gap:16px}.controls{padding:15px 17px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{min-width:0}.field.full{grid-column:1/-1}.field label{display:flex;justify-content:space-between;color:#b8cce0;font-size:12px;margin-bottom:6px}.field input[type=number],.field input[type=text],.field select{width:100%;background:#081726;color:var(--text);border:1px solid #29435d;border-radius:8px;padding:9px;outline:none}.field input:focus,.field select:focus{border-color:var(--cyan)}input[type=range]{width:100%;accent-color:var(--cyan)}.inline{display:flex;gap:8px;align-items:center}.inline input{flex:1;min-width:0}.check{display:flex;gap:8px;align-items:center;color:#b8cce0;font-size:12px}.check input{accent-color:var(--cyan)}
+.results{padding:12px 16px}.algo{padding:12px 0;border-bottom:1px solid #1b3349}.algo:last-child{border:0}.algo-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.algo-name{font-weight:700}.tag{font-size:10px;border-radius:99px;padding:3px 8px;background:#1b3853;color:#b5d5f4}.algo p{margin:7px 0 0;color:var(--muted);font-size:12px}.route{color:#d7eaff;font-size:12px;margin-top:7px;word-break:break-word}.best{border-left:3px solid var(--green);padding-left:10px}.table-wrap{overflow:auto;max-height:300px}.table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}.table th,.table td{padding:9px 10px;border-bottom:1px solid #1c344b;text-align:right}.table th{color:var(--muted);font-weight:600;position:sticky;top:0;background:#10243a}.table th:first-child,.table td:first-child{text-align:left}.status{padding:12px 16px;color:var(--muted);font-size:12px}.status b{color:var(--green)}.section-title{font-size:13px;font-weight:700;margin:0}.editor{padding:12px 16px}.editor .table input{width:76px;background:#071625;border:1px solid #29435d;color:#eaf3ff;padding:6px;border-radius:6px}.editor .table td:first-child{text-align:left}.editor button{padding:5px 8px}.footer-note{color:#7893ad;font-size:11px;padding:14px 3px;line-height:1.7}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.canvas-wrap canvas{height:360px}.side{display:grid;grid-template-columns:1fr 1fr}.side .wide{grid-column:1/-1}}
+@media(max-width:600px){header{align-items:flex-start;flex-direction:column}.side{display:flex}.canvas-wrap{min-height:320px}.canvas-wrap canvas{height:330px}.stats{gap:6px;padding:9px}.stat{padding:9px}.stat strong{font-size:18px}.controls{grid-template-columns:1fr 1fr}.pill{display:none}}
+</style></head>
+<body>
+<header><div><div class="kicker">ORBITAL SEARCH & RESCUE / C11 PROJECT VISUALIZATION</div><div class="brand">太空救援 · 动态路径规划实验室</div><div class="sub">带生存期约束的时变拦截路径规划｜三维运动模型 · 三种算法对照 · 实时仿真</div></div><div class="pill">MODEL · 3D KINEMATICS</div></header>
+<main>
+<div class="layout">
+<section class="panel">
+ <div class="panel-head"><h2>01 / 救援态势 · 实时轨迹</h2><span class="hint" id="simState">等待计算</span></div>
+ <div class="canvas-wrap"><canvas id="space"></canvas></div>
+ <div class="legend"><span><i class="dot" style="background:#55d9f5"></i>救援队</span><span><i class="dot" style="background:#ff7eaa"></i>待救目标</span><span><i class="dot" style="background:#5be0b0"></i>已获救</span><span><i class="dot" style="background:#ff7185"></i>已超期</span><span>虚线：规划路径（x-y 投影）</span></div>
+ <div class="toolbar"><button class="primary" id="solve">运行三算法对比</button><button id="play">▶ 播放救援</button><button id="step">单步前进</button><button id="reset">重置视图</button><span class="spacer"></span><button id="random">随机场景</button></div>
+ <div class="stats"><div class="stat"><small>当前仿真时间</small><strong id="clock">0.00 <small style="display:inline">min</small></strong></div><div class="stat"><small>最佳方案获救</small><strong id="saved">— / —</strong></div><div class="stat"><small>最佳方案累计时间</small><strong id="total">— <small style="display:inline">min</small></strong></div></div>
+ <div class="panel-head"><h2>02 / 算法结果对照</h2><span class="hint">优先比较获救人数，其次比较累计时间</span></div>
+ <div class="results" id="results"><div class="status">调整参数后，点击「运行三算法对比」。</div></div>
+</section>
+<aside class="side">
+ <section class="panel">
+  <div class="panel-head"><h2>03 / 场景与模型参数</h2><span class="hint">实时可调</span></div>
+  <div class="controls">
+   <div class="field"><label>目标数量 N <b id="nLabel">8</b></label><input id="n" type="range" min="1" max="15" value="8"></div>
+   <div class="field"><label>救援队速度</label><input id="speed" type="number" min=".2" max="20" step=".1" value="2"></div>
+   <div class="field"><label>场景模式</label><select id="scene"><option value="default">原程序默认场景</option><option value="random">随机生成场景</option><option value="manual">手动编辑目标</option></select></div>
+   <div class="field"><label>随机种子</label><input id="seed" type="number" value="2026" min="0"></div>
+   <div class="field full"><label>随机场景生存期限</label><label class="check"><input id="deadlines" type="checkbox" checked>启用目标生存期限制（取消则全部不限）</label></div>
+   <div class="field full"><label>动画速度 <b id="rateLabel">1.0×</b></label><input id="rate" type="range" min=".25" max="4" step=".25" value="1"></div>
+   <div class="field full inline"><button id="apply" class="primary" style="flex:1">应用场景并计算</button><button id="restore">恢复默认</button></div>
+  </div>
+  <div class="status">模型约束：目标速度低于救援速度；deadline ≤ 0 表示无生存期限制。三维位置参与计算，画布显示 x-y 俯视投影。</div>
+ </section>
+ <section class="panel wide">
+  <div class="panel-head"><h2>04 / 目标状态表</h2><span class="hint">位置 / 漂移速度 / 生存期</span></div>
+  <div class="table-wrap"><table class="table"><thead><tr><th>ID</th><th>x</th><th>y</th><th>z</th><th>vx</th><th>vy</th><th>vz</th><th>期限</th></tr></thead><tbody id="targetRows"></tbody></table></div>
+ </section>
+ <section class="panel wide">
+  <div class="panel-head"><h2>05 / 手动编辑目标</h2><span class="hint">仅手动场景生效</span></div>
+  <div class="editor"><div class="hint" style="margin-bottom:9px">编辑下方数值后点击「应用场景并计算」。最多 15 个目标；期限填 0 表示不限。</div><div class="table-wrap" style="max-height:260px"><table class="table" id="editTable"><thead><tr><th>ID</th><th>x</th><th>y</th><th>z</th><th>vx</th><th>vy</th><th>vz</th><th>期限</th><th></th></tr></thead><tbody id="editRows"></tbody></table></div><div class="toolbar" style="padding:10px 0 0"><button id="addTarget">＋ 添加目标</button><button id="fillDefault">载入默认数据</button></div></div>
+ </section>
+</aside></div>
+<div class="footer-note">课程设计说明：本网页将 C11 中的向量运算、目标匀速漂移、解析拦截时间、NN / EDF / 状态压缩 DP 决策规则移植为 JavaScript。DP 按「获救人数最多、完成时间最短」择优。原 C 代码中 bestTime 初值为 0，会导致相同获救人数时无法正常按更短时间更新；网页端按注释描述将其修正为正无穷。性能计时为浏览器单次运行参考值，与 C 程序计时环境不同。</div>
+</main>
+<script>
+const MAX=15, EPS=1e-9, INF=1e100, PI=Math.PI;
+const defaultData=[
+[9,1,2,.10,.04,.02,16],[4,10,-2,-.06,.12,0,30],[-9,6,3,.08,-.05,.03,36],[-6,-9,1,.05,.07,-.02,42],[5,-11,4,-.04,.05,.04,44],[16,8,-5,-.10,.02,.05,55],[-15,12,6,.07,-.08,-.03,70],[12,-17,-6,-.05,.06,.04,80]];
+let targets=[],plans=[],bestIndex=2,simTime=0,playing=false,lastFrame=0,raf=0,animRate=1;
+const $=id=>document.getElementById(id);
+const vec=(x,y,z)=>({x,y,z}), add=(a,b)=>vec(a.x+b.x,a.y+b.y,a.z+b.z), sub=(a,b)=>vec(a.x-b.x,a.y-b.y,a.z-b.z), scale=(a,k)=>vec(a.x*k,a.y*k,a.z*k), dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z, norm=a=>Math.sqrt(dot(a,a));
+function posAt(t,tm){return add(t.pos,scale(t.vel,tm))}
+function intercept(from,depart,t,speed){let rel=sub(posAt(t,depart),from),A=speed*speed-dot(t.vel,t.vel),b=dot(rel,t.vel),c=dot(rel,rel);if(A<=1e-12)return INF;let disc=Math.max(0,b*b+A*c),tau=(b+Math.sqrt(disc))/A;return depart+Math.max(0,tau)}
+function can(t,a){return t.deadline<=0||a<=t.deadline+EPS}
+function blank(){return {order:[],saved:0,totalTime:0,arrival:Array(MAX).fill(-1),rescued:Array(MAX).fill(false)}}
+function append(p,t,idx,arrival){p.order.push(idx);p.saved=p.order.length;p.arrival[idx]=arrival;p.rescued[idx]=true}
+function nn(ts,speed){let p=blank(),used=Array(ts.length).fill(false),cur=vec(0,0,0),tm=0;while(true){let best=-1,ba=INF;for(let i=0;i<ts.length;i++){if(used[i]||(ts[i].deadline>0&&tm>ts[i].deadline+EPS))continue;let a=intercept(cur,tm,ts[i],speed);if(can(ts[i],a)&&a<ba){ba=a;best=i}}if(best<0)break;used[best]=true;append(p,ts,best,ba);tm=ba;cur=posAt(ts[best],tm)}p.totalTime=tm;return p}
+function edf(ts,speed){let p=blank(),used=Array(ts.length).fill(false),cur=vec(0,0,0),tm=0;while(true){let best=-1,ba=INF,bd=INF;for(let i=0;i<ts.length;i++){if(used[i]||(ts[i].deadline>0&&tm>ts[i].deadline+EPS))continue;let a=intercept(cur,tm,ts[i],speed);if(!can(ts[i],a))continue;let d=ts[i].deadline>0?ts[i].deadline:INF;if(best<0||d<bd-EPS||(Math.abs(d-bd)<=EPS&&a<ba)){best=i;ba=a;bd=d}}if(best<0)break;used[best]=true;append(p,ts,best,ba);tm=ba;cur=posAt(ts[best],tm)}p.totalTime=tm;return p}
+function dp(ts,speed){let n=ts.length,S=1<<n,dp=new Float64Array(S*n),parent=new Int8Array(S*n);dp.fill(INF);parent.fill(-2);for(let i=0;i<n;i++){let a=intercept(vec(0,0,0),0,ts[i],speed);if(can(ts[i],a)){dp[(1<<i)*n+i]=a;parent[(1<<i)*n+i]=-1}}
+for(let mask=1;mask<S;mask++)for(let last=0;last<n;last++){let idx=mask*n+last,tm=dp[idx];if(!(mask&(1<<last))||tm>=INF/2)continue;let cur=posAt(ts[last],tm);for(let i=0;i<n;i++){if(mask&(1<<i))continue;let a=intercept(cur,tm,ts[i],speed);if(!can(ts[i],a))continue;let nm=mask|(1<<i),ni=nm*n+i;if(a<dp[ni]-1e-12){dp[ni]=a;parent[ni]=last}}}
+let bestMask=0,bestLast=-1,bestSaved=0,bestTime=INF;for(let mask=1;mask<S;mask++){let saved=0;for(let i=0;i<n;i++)if(mask&(1<<i))saved++;for(let last=0;last<n;last++){let tm=dp[mask*n+last];if(!(mask&(1<<last))||tm>=INF/2)continue;if(saved>bestSaved||(saved===bestSaved&&tm<bestTime)){bestSaved=saved;bestTime=tm;bestMask=mask;bestLast=last}}}
+let rev=[],m=bestMask,l=bestLast;while(l>=0&&m){rev.push(l);let prev=parent[m*n+l];m&=~(1<<l);l=prev}
+let p=blank(),cur=vec(0,0,0),tm=0;for(let k=rev.length-1;k>=0;k--){let j=rev[k],a=intercept(cur,tm,ts[j],speed);append(p,ts,j,a);tm=a;cur=posAt(ts[j],tm)}p.totalTime=tm;return p}
+function randomScenario(n,seed,hasDL){let s=seed>>>0;function rand(){s=(1664525*s+1013904223)>>>0;return s/4294967296}let a=[];for(let i=0;i<n;i++){let theta=rand()*2*PI,z=rand()*2-1,rxy=Math.sqrt(Math.max(0,1-z*z)),r=7+rand()*33;let v=vec((rand()*2-1)*.18,(rand()*2-1)*.18,(rand()*2-1)*.18),vs=norm(v);if(vs>.28)v=scale(v,.28/vs);let p=vec(r*rxy*Math.cos(theta),r*rxy*Math.sin(theta),r*z);a.push({id:i+1,pos:p,vel:v,deadline:hasDL?norm(p)/2*(1.8+rand()*1.1)+8:0})}return a}
+function fromRows(rows){return rows.map((r,i)=>({id:i+1,pos:vec(+r[0],+r[1],+r[2]),vel:vec(+r[3],+r[4],+r[5]),deadline:Math.max(0,+r[6]||0)}))}
+function loadDefault(){targets=fromRows(defaultData);$('n').value=8;$('nLabel').textContent=8;$('scene').value='default';renderAll();solve()}
+function makeCurrentScene(){let mode=$('scene').value,n=+$('n').value;if(mode==='default'){targets=fromRows(defaultData.slice(0,n));}else if(mode==='random'){targets=randomScenario(n,+$('seed').value,$('deadlines').checked)}else{let rows=[...$('editRows').querySelectorAll('tr')].map(tr=>[...tr.querySelectorAll('input')].map(x=>x.value));if(!rows.length)rows=defaultData.slice(0,n);targets=fromRows(rows)}}
+function solve(){let speed=+$('speed').value;if(!(speed>0)){alert('救援速度必须大于 0');return}let out=[];for(let fn of [nn,edf,dp]){let t0=performance.now(),p=fn(targets,speed),ms=performance.now()-t0;out.push({...p,ms})}plans=out;bestIndex=0;for(let i=1;i<3;i++)if(out[i].saved>out[bestIndex].saved||(out[i].saved===out[bestIndex].saved&&out[i].totalTime<out[bestIndex].totalTime))bestIndex=i;simTime=0;playing=false;cancelAnimationFrame(raf);$('play').textContent='▶ 播放救援';renderResults();renderStats();draw();$('simState').textContent='计算完成 · 可播放';}
+function renderResults(){let names=['最近邻贪心 NN','截止期优先 EDF','状态压缩 DP'],desc=['每一步选择当前最早可到达的目标。','在可行目标中优先选择生存期限最早者；无期限时按到达时间。','枚举目标集合与最后目标状态，按获救人数最多、总时间最短择优。'];$('results').innerHTML=plans.map((p,i)=>`<div class="algo ${i===bestIndex?'best':''}"><div class="algo-top"><span class="algo-name">${names[i]}</span><span class="tag">${i===bestIndex?'综合最优':'候选方案'}</span></div><p>${desc[i]}</p><div class="route">路线：${p.order.length?p.order.map(x=>'目标 '+(x+1)).join(' → '):'无可行救援目标'}</div><div class="route">获救 ${p.saved}/${targets.length} · 累计 ${p.totalTime.toFixed(3)} min · 计算 ${p.ms.toFixed(3)} ms</div></div>`).join('');}
+function renderStats(){$('clock').innerHTML=simTime.toFixed(2)+' <small style="display:inline">min</small>';$('saved').textContent=plans.length?plans[bestIndex].saved+' / '+targets.length:'— / —';$('total').innerHTML=plans.length?plans[bestIndex].totalTime.toFixed(2)+' <small style="display:inline">min</small>':'—'}
+function renderTargetRows(){ $('targetRows').innerHTML=targets.map(t=>`<tr><td>${t.id}</td><td>${t.pos.x.toFixed(1)}</td><td>${t.pos.y.toFixed(1)}</td><td>${t.pos.z.toFixed(1)}</td><td>${t.vel.x.toFixed(2)}</td><td>${t.vel.y.toFixed(2)}</td><td>${t.vel.z.toFixed(2)}</td><td>${t.deadline>0?t.deadline.toFixed(1):'不限'}</td></tr>`).join('')}
+function renderEditor(){ $('editRows').innerHTML=targets.map(t=>`<tr><td>${t.id}</td>${[t.pos.x,t.pos.y,t.pos.z,t.vel.x,t.vel.y,t.vel.z,t.deadline].map(v=>`<td><input type="number" step="0.1" value="${v}"></td>`).join('')}<td><button data-del="${t.id}">删除</button></td></tr>`).join('');$('editRows').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(targets.length<=1)return alert('至少保留一个目标');targets.splice(+b.dataset.del-1,1);targets.forEach((t,i)=>t.id=i+1);$('n').value=targets.length;$('nLabel').textContent=targets.length;renderEditor()})}
+function renderAll(){renderTargetRows();renderEditor();draw()}
+const canvas=$('space'),ctx=canvas.getContext('2d');
+function resize(){let r=canvas.getBoundingClientRect(),d=devicePixelRatio||1;canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));ctx.setTransform(d,0,0,d,0,0);draw()}
+function draw(){if(!ctx)return;let w=canvas.clientWidth||600,h=canvas.clientHeight||440;ctx.clearRect(0,0,w,h);let pad=42,pts=[vec(0,0,0)];targets.forEach(t=>{pts.push(t.pos);pts.push(posAt(t,Math.max(plans[bestIndex]?.totalTime||0,simTime))) });let minX=Math.min(...pts.map(p=>p.x),-3),maxX=Math.max(...pts.map(p=>p.x),3),minY=Math.min(...pts.map(p=>p.y),-3),maxY=Math.max(...pts.map(p=>p.y),3);let mx=(maxX-minX)*.13+2,my=(maxY-minY)*.13+2;minX-=mx;maxX+=mx;minY-=my;maxY+=my;let sx=x=>pad+(x-minX)/(maxX-minX)*(w-2*pad),sy=y=>h-pad-(y-minY)/(maxY-minY)*(h-2*pad);
+ctx.strokeStyle='rgba(91,142,184,.12)';ctx.lineWidth=1;for(let i=0;i<=10;i++){let x=pad+(w-2*pad)*i/10,y=pad+(h-2*pad)*i/10;ctx.beginPath();ctx.moveTo(x,pad);ctx.lineTo(x,h-pad);ctx.stroke();ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-pad,y);ctx.stroke()}
+ctx.fillStyle='#789bb8';ctx.font='11px system-ui';ctx.fillText('X / Y 俯视投影 · Z 参与三维拦截计算',pad,20);
+let origin={x:sx(0),y:sy(0)};ctx.fillStyle='#dbeeff';ctx.beginPath();ctx.arc(origin.x,origin.y,5,0,Math.PI*2);ctx.fill();ctx.fillText('基地 O',origin.x+9,origin.y-8);
+let p=plans[bestIndex];if(p&&p.order.length){ctx.strokeStyle='rgba(85,217,245,.62)';ctx.setLineDash([6,5]);ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(origin.x,origin.y);for(let j of p.order){let q=posAt(targets[j],p.arrival[j]);ctx.lineTo(sx(q.x),sy(q.y))}ctx.stroke();ctx.setLineDash([])}
+targets.forEach((t,i)=>{let q=posAt(t,simTime),x=sx(q.x),y=sy(q.y),resc=p&&p.rescued[i]&&simTime>=p.arrival[i],dead=t.deadline>0&&simTime>t.deadline&&!resc,col=resc?'#5be0b0':dead?'#ff7185':'#ff7eaa';ctx.strokeStyle=col+'55';ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.stroke();ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,5+Math.min(3,Math.abs(q.z)*.08),0,Math.PI*2);ctx.fill();ctx.fillStyle='#e9f4ff';ctx.font='11px system-ui';ctx.fillText(String(i+1),x+9,y-8)});
+if(p&&p.order.length){let team=teamAt(p,simTime);let x=sx(team.x),y=sy(team.y);ctx.shadowColor='#55d9f5';ctx.shadowBlur=15;ctx.fillStyle='#55d9f5';ctx.beginPath();ctx.moveTo(x,y-9);ctx.lineTo(x+8,y+7);ctx.lineTo(x,y+3);ctx.lineTo(x-8,y+7);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#c8f7ff';ctx.fillText('救援队',x+10,y+15)}}
+function teamAt(p,t){if(!p.order.length)return vec(0,0,0);let prev=vec(0,0,0),start=0;for(let j of p.order){let end=p.arrival[j],dest=posAt(targets[j],end);if(t<=end){let a=end>start?(t-start)/(end-start):1;return add(prev,scale(sub(dest,prev),Math.max(0,Math.min(1,a))))}prev=dest;start=end}return prev}
+function tick(ts){if(!playing)return;if(!lastFrame)lastFrame=ts;let dt=(ts-lastFrame)/1000;lastFrame=ts;let p=plans[bestIndex];simTime=Math.min(p.totalTime,simTime+dt*animRate*2.2);renderStats();draw();if(simTime>=p.totalTime){playing=false;$('play').textContent='▶ 重新播放';$('simState').textContent='救援演示结束';return}raf=requestAnimationFrame(tick)}
+function togglePlay(){if(!plans.length)solve();if(playing){playing=false;cancelAnimationFrame(raf);$('play').textContent='▶ 继续播放';return}if(simTime>=plans[bestIndex].totalTime)simTime=0;playing=true;lastFrame=0;$('play').textContent='Ⅱ 暂停';$('simState').textContent='正在模拟救援';raf=requestAnimationFrame(tick)}
+$('solve').onclick=()=>{makeCurrentScene();renderAll();solve()};
+$('apply').onclick=()=>{makeCurrentScene();renderAll();solve()};
+$('play').onclick=togglePlay;
+$('step').onclick=()=>{if(!plans.length)solve();playing=false;cancelAnimationFrame(raf);simTime=Math.min(plans[bestIndex].totalTime,simTime+Math.max(.5,plans[bestIndex].totalTime/12));$('play').textContent='▶ 播放救援';renderStats();draw()};
+$('reset').onclick=()=>{simTime=0;playing=false;cancelAnimationFrame(raf);$('play').textContent='▶ 播放救援';renderStats();draw()};
+$('random').onclick=()=>{$('scene').value='random';makeCurrentScene();renderAll();solve()};
+$('restore').onclick=loadDefault;
+$('n').oninput=e=>{$('nLabel').textContent=e.target.value};
+$('rate').oninput=e=>{animRate=+e.target.value;$('rateLabel').textContent=animRate.toFixed(2)+'×'};
+$('scene').onchange=()=>{let m=$('scene').value;$('n').disabled=m==='manual';$('seed').disabled=m!=='random';$('deadlines').disabled=m!=='random'};
+$('addTarget').onclick=()=>{if(targets.length>=MAX)return alert('最多 15 个目标');targets.push({id:targets.length+1,pos:vec(8,targets.length*3,0),vel:vec(0,0,0),deadline:0});$('n').value=targets.length;$('nLabel').textContent=targets.length;renderEditor()};
+$('fillDefault').onclick=()=>{targets=fromRows(defaultData);$('n').value=8;$('nLabel').textContent=8;renderEditor();$('scene').value='manual'};
+window.addEventListener('resize',resize);
+loadDefault();resize();
+</script></body></html>
